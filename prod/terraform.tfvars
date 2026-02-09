@@ -34,7 +34,6 @@ virtual_network = {
     address_space       = ["10.0.0.0/16"]
   }
 }
-
 subnet = {
   subnet1 = {
     name                 = "app_subnet"
@@ -42,7 +41,6 @@ subnet = {
     virtual_network_name = "im_core_vnet_cc"
     address_prefixes     = ["10.0.1.0/24"]
   }
-
   subnet2 = {
     name                 = "db_subnet"
     resource_group_name  = "im_core_cc"
@@ -50,8 +48,6 @@ subnet = {
     address_prefixes     = ["10.0.2.0/24"]
   }
 }
-
-
 #Story Key: AZ-TF-04
 #Description:Created VNet and multiple subnets using for_each
 nic = {
@@ -71,7 +67,6 @@ nic = {
       }
     ]
   }
-
   nic2 = {
     name                 = "nic-db"
     location             = "centralindia"
@@ -79,7 +74,6 @@ nic = {
     subnet_name          = "db_subnet"
     virtual_network_name = "dev-vnet-002"
     subnet_key           = "subnet2"
-
     ip_configuration = [
       {
         name                          = "internal1"
@@ -88,7 +82,6 @@ nic = {
     ]
   }
 }
-
 vm = {
   vm1 = {
     vm_name             = "app-vm"
@@ -156,7 +149,6 @@ secrets = {
     value        = "azureuser"
     keyvault_key = "key1"
   }
-
   secret2 = {
     name         = "password1"
     value        = "P@ssw0rd123!"
