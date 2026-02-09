@@ -1,21 +1,20 @@
 resource_group = {
   rg1 = {
-
     name       = "im_core_cc"
-    location   = "central india"
+    location   = "centralindia"
     managed_by = "terraform"
     tags = {
       envoirment = "dev"
       #Story Key: AZ-TF-02
-#Description:Create Azure Resource Group created using for_each
-          }
+      #Description:Create Azure Resource Group created using for_each
+    }
   }
 }
 stg = {
   stg1 = {
-    name                             = "imcorestcc"
+    name                             = "imcorestgacc"
     resource_group_name              = "im_core_cc"
-    location                         = "central india"
+    location                         = "centralindia"
     account_tier                     = "Standard"
     account_replication_type         = "GRS"
     account_kind                     = "StorageV2"
@@ -24,39 +23,47 @@ stg = {
     https_traffic_only_enabled       = true
     min_tls_version                  = "TLS1_0"
   }
-    #Story Key: AZ-TF-03
-#Description:Provisioned Storage Account inside Resource Group.
-  }
+  #Story Key: AZ-TF-03
+  #Description:Provisioned Storage Account inside Resource Group.
+}
 virtual_network = {
   vnet1 = {
     name                = "im_core_vnet_cc"
-    location            = "central india"
+    location            = "centralindia"
     resource_group_name = "im_core_cc"
     address_space       = ["10.0.0.0/16"]
-    subnets = [
-      {
-        name             = "app_subnet"
-        address_prefixes = ["10.0.1.0/24"]
-      },
-      {
-        name             = "db_subnet"
-        address_prefixes = ["10.0.2.0/24"]
-      }
-    ]
   }
 }
+
+subnet = {
+  subnet1 = {
+    name                 = "app_subnet"
+    resource_group_name  = "im_core_cc"
+    virtual_network_name = "im_core_vnet_cc"
+    address_prefixes     = ["10.0.1.0/24"]
+  }
+
+  subnet2 = {
+    name                 = "db_subnet"
+    resource_group_name  = "im_core_cc"
+    virtual_network_name = "im_core_vnet_cc"
+    address_prefixes     = ["10.0.2.0/24"]
+  }
+}
+
+
 #Story Key: AZ-TF-04
 #Description:Created VNet and multiple subnets using for_each
 nic = {
   nic1 = {
     name                 = "nic-app"
-    location             = "central india"
+    location             = "centralindia"
     resource_group_name  = "im_core_cc"
     subnet_name          = "app_subnet"
     virtual_network_name = "dev-vnet-001"
     auxiliary_sku        = "None"
     auxiliary_mode       = "None"
-
+    subnet_key           = "subnet1"
     ip_configuration = [
       {
         name                          = "internal"
@@ -67,10 +74,11 @@ nic = {
 
   nic2 = {
     name                 = "nic-db"
-    location             = "central india"
+    location             = "centralindia"
     resource_group_name  = "im_core_cc"
     subnet_name          = "db_subnet"
     virtual_network_name = "dev-vnet-002"
+    subnet_key           = "subnet2"
 
     ip_configuration = [
       {
@@ -81,17 +89,17 @@ nic = {
   }
 }
 
-
-vms = {
+vm = {
   vm1 = {
-    vm_name             = "app_vm"
+    vm_name             = "app-vm"
     resource_group_name = "im_core_cc"
-    location            = "central india"
+    location            = "centralindia"
     size                = "Standard_F2"
     nic_name            = "nic-ap"
-    key_name            = "keyvault001os"
-    secret_name         = "vm1"
-    secret_value        = "password1"
+    key_vault_name      = "keyvault001os"
+    admin_username      = "vm1"
+    admin_password      = "password1"
+    nic_key             = "nic1"
     os_disk = [
       {
         caching              = "ReadWrite"
@@ -106,37 +114,36 @@ vms = {
         version   = "latest"
       }
     ]
-   vm2 = {
-    vm_name             = "db_vm"
-    resource_group_name = "im_core_cc"
-    location            = "central india"
-    size                = "Standard_F2"
-    nic_name            = "nic-db"
-    key_name            = "keyvault002os"
-    secret_name         = "vm2"
-    secret_value        = "password2"
-    os_disk = [
-      {
-        caching              = "ReadWrite"
-        storage_account_type = "Standard_LRS"
-      }
-    ]
-    source_image_reference = [
-      {
+    vm2 = {
+      vm_name             = "db-vm"
+      resource_group_name = "im_core_cc"
+      location            = "centralindia"
+      size                = "Standard_F2"
+      nic_name            = "nic-db"
+      key_vault_name      = "keyvault002os"
+      admin_username      = "vm2"
+      admin_password      = "password2"
+      nic_key             = "nic2"
+      os_disk = [
+        {
+          caching              = "ReadWrite"
+          storage_account_type = "Standard_LRS"
+        }
+      ]
+      source_image_reference = [{
         publisher = "Canonical"
-        offer     = "0001-com-ubuntu-server-jammy"
+        offer     = "UbuntuServer"
         sku       = "22_04-lts"
         version   = "latest"
-      }
-    ]
+      }]
+    }
   }
-}
 }
 keyvault = {
   key1 = {
     name                        = "keyvault001os"
     resource_group_name         = "im_core_cc"
-    location                    = "central india"
+    location                    = "centralindia"
     enabled_for_disk_encryption = "true"
     soft_delete_retention_days  = "7"
     purge_protection_enabled    = "false"
@@ -145,16 +152,14 @@ keyvault = {
 }
 secrets = {
   secret1 = {
-    key_name            = "keyvault001os"
-    resource_group_name = "rg-dev-001"
-    secret_name         = "vm1"
-    secret_value        = "password1"
+    name         = "vm1"
+    value        = "azureuser"
+    keyvault_key = "key1"
   }
+
   secret2 = {
-    key_name            = "keyvault001os"
-    resource_group_name = "rg-dev-001"
-    secret_name         = "vm2"
-    secret_value        = "password2"
+    name         = "password1"
+    value        = "P@ssw0rd123!"
+    keyvault_key = "key1"
   }
 }
-

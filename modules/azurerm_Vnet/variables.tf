@@ -9,5 +9,4 @@ variable "virtual_network" {
       address_prefixes = list(string) })
     ))
   }))
-
 }
