@@ -1,7 +1,7 @@
 resource_group = {
   rg1 = {
     name       = "im_core_cc"
-    location   = "eastus"
+    location   = "centralindia"
     managed_by = "terraform"
     tags = {
       envoirment = "dev"
@@ -14,7 +14,7 @@ stg = {
   stg1 = {
     name                             = "imcorestgacc"
     resource_group_name              = "im_core_cc"
-    location                         = "eastus"
+    location                         = "centralindia"
     account_tier                     = "Standard"
     account_replication_type         = "GRS"
     account_kind                     = "StorageV2"
@@ -29,7 +29,7 @@ stg = {
 virtual_network = {
   vnet1 = {
     name                = "im_core_vnet_cc"
-    location            = "eastus"
+    location            = "centralindia"
     resource_group_name = "im_core_cc"
     address_space       = ["10.0.0.0/16"]
   }
@@ -53,7 +53,7 @@ subnet = {
 nic = {
   nic1 = {
     name                 = "nic-app"
-    location             = "eastus"
+    location             = "centralindia"
     resource_group_name  = "im_core_cc"
     subnet_name          = "app_subnet"
     virtual_network_name = "dev-vnet-001"
@@ -69,10 +69,10 @@ nic = {
   }
   nic2 = {
     name                 = "nic-db"
-    location             = "eastus"
+    location             = "centralindia"
     resource_group_name  = "im_core_cc"
     subnet_name          = "db_subnet"
-    virtual_network_name = "dev-vnet-002"
+    virtual_network_name = "dev-vnet-001"
     subnet_key           = "subnet2"
     ip_configuration = [
       {
@@ -86,57 +86,68 @@ vm = {
   vm1 = {
     vm_name             = "app-vm"
     resource_group_name = "im_core_cc"
-    location            = "eastus"
+    location            = "centralindia"
     size                = "Standard_F2"
     nic_name            = "nic-ap"
     key_vault_name      = "keyvault001os"
-    admin_username      = "vm1"
-    admin_password      = "password1"
+    admin_username      = "vm1-user"
+    admin_password      = "vm1-pass"
     nic_key             = "nic1"
     os_disk = [
       {
         caching              = "ReadWrite"
-        storage_account_type = "Standard_LRS"
+        storage_account_type = "Premium_LRS"
       }
     ]
     source_image_reference = [
       {
-        publisher = "Canonical"
-        offer     = "0001-com-ubuntu-server-jammy"
-        sku       = "22_04-lts"
+        publisher = "canonical"
+        offer     = "ubuntu-24_04-lts"
+        sku       = "server"
         version   = "latest"
       }
     ]
-    vm2 = {
-      vm_name             = "db-vm"
-      resource_group_name = "im_core_cc"
-      location            = "eastus"
-      size                = "Standard_F2"
-      nic_name            = "nic-db"
-      key_vault_name      = "keyvault002os"
-      admin_username      = "vm2"
-      admin_password      = "password2"
-      nic_key             = "nic2"
-      os_disk = [
-        {
-          caching              = "ReadWrite"
-          storage_account_type = "Standard_LRS"
-        }
-      ]
-      source_image_reference = [{
-        publisher = "Canonical"
-        offer     = "UbuntuServer"
-        sku       = "22_04-lts"
+  }
+  vm2 = {
+    vm_name             = "db-vm"
+    resource_group_name = "im_core_cc"
+    location            = "centralindia"
+    size                = "Standard_F2"
+    nic_name            = "nic-db"
+    key_vault_name      = "keyvault002os"
+    admin_username      = "vm2-user"
+    admin_password      = "vm2-pass"
+    nic_key             = "nic2"
+    os_disk = [
+      {
+        caching              = "ReadWrite"
+        storage_account_type = "Premium_LRS"
+      }
+    ]
+    source_image_reference = [
+      {
+        publisher = "canonical"
+        offer     = "ubuntu-24_04-lts"
+        sku       = "server"
         version   = "latest"
-      }]
-    }
+      }
+    ]
   }
 }
 keyvault = {
   key1 = {
     name                        = "keyvault001os"
     resource_group_name         = "im_core_cc"
-    location                    = "eastus"
+    location                    = "centralindia"
+    enabled_for_disk_encryption = "true"
+    soft_delete_retention_days  = "7"
+    purge_protection_enabled    = "false"
+    sku_name                    = "standard"
+  }
+  key2 = {
+    name                        = "keyvault002os"
+    resource_group_name         = "im_core_cc"
+    location                    = "centralindia"
     enabled_for_disk_encryption = "true"
     soft_delete_retention_days  = "7"
     purge_protection_enabled    = "false"
@@ -144,14 +155,26 @@ keyvault = {
   }
 }
 secrets = {
-  secret1 = {
-    name         = "vm1"
-    value        = "azureuser"
+  vm1_user = {
+    name         = "vm1-user"
+    value        = "vm1"
     keyvault_key = "key1"
   }
-  secret2 = {
-    name         = "password1"
-    value        = "P@ssw0rd123!"
+  vm1_pass = {
+    name         = "vm1-pass"
+    value        = "Password@123"
+    keyvault_key = "key1"
+  }
+  vm2_user = {
+    name         = "vm2-user"
+    value        = "vm2"
+    keyvault_key = "key1"
+  }
+
+  vm1_pass = {
+    name         = "vm2-pass"
+    value        = "Password@123"
     keyvault_key = "key1"
   }
 }
+
