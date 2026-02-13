@@ -162,7 +162,7 @@ secrets = {
     keyvault_key = "key1"
   }
 
-  vm1_pass = {
+  vm2_pass = {
     name         = "vm2-pass"
     value        = "Password@123"
     keyvault_key = "key1"
