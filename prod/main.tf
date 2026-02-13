@@ -28,7 +28,7 @@ module "nic" {
   }
 }
 module "virtual_machine" {
-  depends_on = [module.nic, module.resource_group,module.keyvault_secret, module.keyvault]
+  depends_on = [module.nic, module.resource_group, module.keyvault_secret, module.keyvault]
   source     = "../../Modules/azurerm_vm"
   vm = {
     for k, v in var.vm :
@@ -38,13 +38,13 @@ module "virtual_machine" {
   }
 }
 module "keyvault" {
-  depends_on = [ module.resource_group ]
-  source   = "../../modules/azurerm_key_vault"
-  keyvault = var.keyvault
+  depends_on = [module.resource_group]
+  source     = "../../modules/azurerm_key_vault"
+  keyvault   = var.keyvault
 }
 module "keyvault_secret" {
   depends_on = [module.keyvault]
-  source = "../../modules/azurerm_key_vault_secret"
+  source     = "../../modules/azurerm_key_vault_secret"
   secrets = {
     for k, v in var.secrets :
     k => merge(v, {
